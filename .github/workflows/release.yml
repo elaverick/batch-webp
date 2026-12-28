@@ -19,9 +19,9 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
       - name: Run tests
-        run: cargo test --locked --all-targets
+        run: cargo test --all-targets
       - name: Build release executable
-        run: cargo build --locked --release
+        run: cargo build --release
       - name: Package release
         shell: pwsh
         run: |
