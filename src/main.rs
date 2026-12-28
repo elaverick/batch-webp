@@ -1,5 +1,8 @@
 use clap::Parser;
-use std::{path::{Path, PathBuf}, process::ExitCode};
+use std::{
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
 
 #[derive(Debug, Parser)]
 #[command(name = "batch-webp", version, about = "Convert one or more WebP images to PNG")]
@@ -43,7 +46,8 @@ fn has_wildcards(value: &str) -> bool {
 }
 
 fn output_path(input: &Path, output_dir: Option<&Path>) -> Result<PathBuf, String> {
-    let file_name = input.file_stem()
+    let file_name = input
+        .file_stem()
         .ok_or_else(|| format!("Invalid input filename: {}", input.display()))?;
     let mut name = file_name.to_os_string();
     name.push(".png");
@@ -57,17 +61,24 @@ fn convert(input: &Path, output: &Path, force: bool) -> Result<(), String> {
     if !input.is_file() {
         return Err(format!("Input file does not exist: {}", input.display()));
     }
-    if input.extension().and_then(|e| e.to_str())
-        .is_none_or(|e| !e.eq_ignore_ascii_case("webp")) {
+    if input
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_none_or(|e| !e.eq_ignore_ascii_case("webp"))
+    {
         return Err(format!("Not a WebP file: {}", input.display()));
     }
     if output.exists() && !force {
-        return Err(format!("Output already exists (use --force to replace): {}", output.display()));
+        return Err(format!(
+            "Output already exists (use --force to replace): {}",
+            output.display()
+        ));
     }
 
-    let image = image::open(input)
-        .map_err(|e| format!("Could not decode {}: {e}", input.display()))?;
-    image.save_with_format(output, image::ImageFormat::Png)
+    let image =
+        image::open(input).map_err(|e| format!("Could not decode {}: {e}", input.display()))?;
+    image
+        .save_with_format(output, image::ImageFormat::Png)
         .map_err(|e| format!("Could not write {}: {e}", output.display()))
 }
 
@@ -103,8 +114,17 @@ fn run(args: Args) -> Result<(), i32> {
         }
     }
 
-    println!("Processed {} file(s): {} succeeded, {} failed.", inputs.len(), inputs.len() - failures, failures);
-    if failures == 0 { Ok(()) } else { Err(1) }
+    println!(
+        "Processed {} file(s): {} succeeded, {} failed.",
+        inputs.len(),
+        inputs.len() - failures,
+        failures
+    );
+    if failures == 0 {
+        Ok(())
+    } else {
+        Err(1)
+    }
 }
 
 fn main() -> ExitCode {
@@ -120,8 +140,11 @@ mod tests {
     use image::{ImageBuffer, Rgba};
 
     fn webp_fixture(path: &Path) {
-        let image: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::from_pixel(2, 2, Rgba([20, 40, 60, 255]));
-        image.save_with_format(path, image::ImageFormat::WebP).unwrap();
+        let image: ImageBuffer<Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_pixel(2, 2, Rgba([20, 40, 60, 255]));
+        image
+            .save_with_format(path, image::ImageFormat::WebP)
+            .unwrap();
     }
 
     #[test]
@@ -166,7 +189,11 @@ mod tests {
 
     #[test]
     fn output_directory_keeps_stem() {
-        let path = output_path(Path::new("folder/my photo.WEBP"), Some(Path::new("out"))).unwrap();
+        let path = output_path(
+            Path::new("folder/my photo.WEBP"),
+            Some(Path::new("out")),
+        )
+        .unwrap();
         assert_eq!(path, PathBuf::from("out/my photo.png"));
     }
 }
