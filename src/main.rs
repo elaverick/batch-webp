@@ -5,7 +5,11 @@ use std::{
 };
 
 #[derive(Debug, Parser)]
-#[command(name = "batch-webp", version, about = "Convert one or more WebP images to PNG")]
+#[command(
+    name = "batch-webp",
+    version,
+    about = "Convert one or more WebP images to PNG"
+)]
 struct Args {
     /// WebP files or wildcard patterns (quote wildcard patterns on Windows).
     #[arg(required = true, value_name = "INPUT")]
@@ -24,8 +28,8 @@ fn expand_inputs(inputs: &[String]) -> Result<Vec<PathBuf>, String> {
     let mut paths = Vec::new();
     for input in inputs {
         if has_wildcards(input) {
-            let matches = glob::glob(input)
-                .map_err(|e| format!("Invalid pattern '{input}': {e}"))?;
+            let matches =
+                glob::glob(input).map_err(|e| format!("Invalid pattern '{input}': {e}"))?;
             for entry in matches {
                 paths.push(entry.map_err(|e| format!("Could not read match: {e}"))?);
             }
@@ -189,11 +193,7 @@ mod tests {
 
     #[test]
     fn output_directory_keeps_stem() {
-        let path = output_path(
-            Path::new("folder/my photo.WEBP"),
-            Some(Path::new("out")),
-        )
-        .unwrap();
+        let path = output_path(Path::new("folder/my photo.WEBP"), Some(Path::new("out"))).unwrap();
         assert_eq!(path, PathBuf::from("out/my photo.png"));
     }
 }
